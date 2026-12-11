@@ -1,54 +1,62 @@
-"""
-My Buildathon 2 project (Flask)
-TODO: change this line to your project name
-
-Run (terminal inside the project-flask folder):
-    python app.py
-Then open http://127.0.0.1:8000   (Ctrl+C to stop)
-
-This boilerplate already works: a home page with a form that adds items to a list,
-plus an About page. Replace the example parts with YOUR idea.
-
-Folders:
-    templates/   your HTML pages (base.html = the shared layout)
-    static/      your CSS (and images)
-"""
-from flask import Flask, redirect, render_template, request, url_for
+from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
-# ---------- Data ----------
-# A simple list instead of a database. It's emptied when the server restarts, which is fine for today.
-# TODO: rename it and store what your app needs (dicts are handy: {"name": ..., "rating": ...})
-items = []
+# Quiz Questions List (In Proper English)
+QUESTIONS = [
+    {
+        "id": 1,
+        "question": "Which built-in function is used to find the length of a list in Python?",
+        "options": ["count()", "len()", "size()", "length()"],
+        "answer": "len()"
+    },
+    {
+        "id": 2,
+        "question": "Flask is a micro web framework written in which programming language?",
+        "options": ["Java", "JavaScript", "Python", "C++"],
+        "answer": "Python"
+    },
+    {
+        "id": 3,
+        "question": "In which folder does Flask look for HTML files by default?",
+        "options": ["static", "views", "pages", "templates"],
+        "answer": "templates"
+    },
+    {
+        "id": 4,
+        "question": "What is the output of 10 // 3 in Python?",
+        "options": ["3.33", "3", "1", "4"],
+        "answer": "3"
+    },
+    {
+        "id": 5,
+        "question": "Which HTTP method is used to securely submit form data to a server?",
+        "options": ["GET", "POST", "SEND", "PUSH"],
+        "answer": "POST"
+    }
+]
 
+@app.route("/", methods=["GET", "POST"])
+def quiz():
+    score = None
+    total = len(QUESTIONS)
+    results = []
 
-# ---------- Pages ----------
-@app.route("/")
-def home():
-    # TODO: pass whatever your page needs to show
-    return render_template("index.html", items=items)
+    if request.method == "POST":
+        score = 0
+        for q in QUESTIONS:
+            user_ans = request.form.get(f"q_{q['id']}")
+            is_correct = (user_ans == q["answer"])
+            if is_correct:
+                score += 1
+            results.append({
+                "question": q["question"],
+                "user_ans": user_ans or "Not Answered",
+                "correct_ans": q["answer"],
+                "is_correct": is_correct
+            })
 
-
-@app.route("/add", methods=["POST"])
-def add():
-    # The form's <input name="item"> arrives here
-    item = request.form.get("item", "").strip()
-    if item:
-        items.append(item)
-    return redirect(url_for("home"))   # go back to the home page
-
-
-@app.route("/about")
-def about():
-    return render_template("about.html")
-
-
-# TODO: add your own routes here, for example:
-# @app.route("/stats")
-# def stats():
-#     return render_template("stats.html", ...)
-
+    return render_template("index.html", questions=QUESTIONS, score=score, total=total, results=results)
 
 if __name__ == "__main__":
-    app.run(debug=True, port=8000)
+    app.run(debug=True, port=5000)

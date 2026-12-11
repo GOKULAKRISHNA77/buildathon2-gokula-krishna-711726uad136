@@ -1,23 +1,90 @@
-{% extends "base.html" %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Buildathon Python Quiz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 { color: #2c3e50; text-align: center; }
+        .question { margin-bottom: 18px; }
+        .option { display: block; margin: 6px 0; cursor: pointer; }
+        button {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+        }
+        button:hover { background-color: #1d4ed8; }
+        .score-box {
+            background: #e0f2fe;
+            border-left: 5px solid #0284c7;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .correct { color: #16a34a; font-weight: bold; }
+        .wrong { color: #dc2626; font-weight: bold; }
+    </style>
+</head>
+<body>
 
-{% block content %}
-  <!-- TODO: your page title and description -->
-  <h1>🚀 My Project</h1>
-  <p>TODO: say in one sentence what your website does.</p>
+<div class="card">
+    <h1>Buildathon Tech Quiz</h1>
 
-  <!-- A form: name="item" is what Flask reads with request.form.get("item") -->
-  <form action="{{ url_for('add') }}" method="post">
-    <input type="text" name="item" placeholder="Type something" required>
-    <button type="submit">Add</button>
-  </form>
+    {% if score is not none %}
+        <div class="score-box">
+            Your Score: {{ score }} / {{ total }}
+        </div>
 
-  <!-- Show the list (a Python loop inside HTML) -->
-  <h2>Items ({{ items|length }})</h2>
-  <ul>
-    {% for item in items %}
-      <li>{{ item }}</li>
+        <h3>Answer Review:</h3>
+        {% for r in results %}
+            <div class="question">
+                <p><strong>{{ loop.index }}. {{ r.question }}</strong></p>
+                <p>Your Answer: <span class="{{ 'correct' if r.is_correct else 'wrong' }}">{{ r.user_ans }}</span></p>
+                {% if not r.is_correct %}
+                    <p>Correct Answer: <span class="correct">{{ r.correct_ans }}</span></p>
+                {% endif %}
+            </div>
+            <hr>
+        {% endfor %}
+        <br>
+        <a href="/"><button type="button">Try Again</button></a>
+
     {% else %}
-      <li>Nothing yet. Add something above!</li>
-    {% endfor %}
-  </ul>
-{% endblock %}
+        <form method="POST">
+            {% for q in questions %}
+                <div class="question">
+                    <p><strong>{{ loop.index }}. {{ q.question }}</strong></p>
+                    {% for opt in q.options %}
+                        <label class="option">
+                            <input type="radio" name="q_{{ q.id }}" value="{{ opt }}" required>
+                            {{ opt }}
+                        </label>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            <button type="submit">Submit Quiz</button>
+        </form>
+    {% endif %}
+</div>
+
+</body>
+</html>
